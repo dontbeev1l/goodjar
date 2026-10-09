@@ -17,12 +17,12 @@ import { Component, computed, input, model, signal } from '@angular/core';
         width: 100%;
         display: flex;
         border-radius: 4px;
-        border: 1px solid var(--action);
+        border: 2px solid var(--action);
         gap: 3px;
       }
 
       .progress {
-        background-image: radial-gradient(var(--action) 1px, transparent 0);
+        background-image: radial-gradient(var(--action) 1.5px, transparent 0);
         background-size: 6px 6px;
         width: 50%;
         height: 100%;

@@ -2,16 +2,19 @@
 
 
 :root {
-  --action: lch(49% 64.85 28.17);
-  --on-action: lch(90% 30 56);
+  // Палітра під дешевий дисплей Raspberry Pi: низький контраст, слабкий чорний,
+  // темні відтінки "злипаються" в чорний, а приглушені кольори вицвітають.
+  // Тому: насиченіший акцент, світліший tint, яскравіший текст.
+  --action: #ff4d2e;
+  --on-action: #fff6e8;
 
-  --action-tint: lch(50.21% 30 29.09);
+  --action-tint: #b5442f;
 
-  --neutral: lch(4.26% 4.47 19.39);
-  --on-neutral: lch(80.27% 21.57 73.49);
+  --neutral: #000000;
+  --on-neutral: #ffd28a;
 
-  --neutral-tint: lch(21.65% 1.88 19.67);
-  --on-neutral-tint: lch(88.66% 11.32 75.08);
+  --neutral-tint: #3d3532;
+  --on-neutral-tint: #fff1d6;
 
 }
 
