@@ -5,7 +5,7 @@ import { Component, computed, input, model, signal } from '@angular/core';
   template: `
     <div class="slider">
       <div class="progress" [style.width]="rangeWidth() + '%'"></div>
-      <input type="range" class="input" #input [value]="value()" [min]="min()" [max]="max()" (input)="value.set(+$event.target.value)">
+      <input type="range" class="input" #input [min]="min()" [max]="max()"  [value]="value()"(input)="value.set(+$event.target.value)">
     </div>
   `,
   styles: [

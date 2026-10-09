@@ -4,7 +4,9 @@ export function storageSignal<T>(name: string, defaultValue: T): WritableSignal<
   let s = signal(defaultValue);
   try {
     s.set(JSON.parse(localStorage.getItem(name) || 'error'))
-  } catch(e) { }
+  } catch(e) {
+    alert('No value ' + name)
+  }
 
   effect(() => {
     localStorage.setItem(name, JSON.stringify(s()));

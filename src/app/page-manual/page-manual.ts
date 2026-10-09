@@ -1,7 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { Slider } from '../slider/slider';
 import { Icon } from '../icon/icon';
 import { State } from '../state';
+import { PiecewiseLinearTimer } from './picewise-linear-timer';
+import { storageSignal } from '../utils/storage-signal';
 
 @Component({
   selector: 'page-manual',
@@ -27,14 +29,11 @@ import { State } from '../state';
         }
       </div>
 
-
-
-
       <div class="row">
         <app-icon name="timer"></app-icon>
         <div class="row-control">
-          <div>Таймер: @if (displayHours()) {{{ displayHours() }}год} {{displayMinutes()}}хв</div>
-          <app-slider [min]="0" [max]="240" [value]="timer()" (valueChange)="timer.set($event)"></app-slider>
+          <div>Таймер: {{ plt.getDisplayValue() }} </div>
+          <app-slider [min]="0" [max]="plt.maxV" [value]="plt.getValue()" (valueChange)="onTimerChange($event)"></app-slider>
         </div>
       </div>
     </div>
@@ -102,36 +101,55 @@ import { State } from '../state';
   ]
 })
 export class PageManual {
-  items = new Array(20).fill(0).map((_, i) => i);
 
   state = inject(State);
 
 
   temp = this.state.targetTCamera;
 
-  timer = signal(30);
-  timerDislay = computed(() => {
-    if (this.timer() < 120) {
-      return this.timer();
-    } else {
-      return 120 + Math.round((this.timer() - 120) / 120 * 12 * 60)
-    }
-  })
+  // Зберігаємо залишок (ms), а не мітку часу: на Pi без RTC/NTP системний час може стрибати
+  timerRemaining = storageSignal('timerRemaining', 0);
 
-  displayHours = computed(() => {
-    if (this.timerDislay() < 60) return 0;
-    return Math.floor(this.timerDislay() / 60);
-  })
+  plt = new PiecewiseLinearTimer(7_200_000, 43_200_000, this.timerRemaining());
 
-  displayMinutes = computed(() => {
-    return `${this.timerDislay() % 60}`.padStart(2, '0');
-  });
+  #cdr = inject(ChangeDetectorRef);
 
+  #deatroyRef = inject(DestroyRef);
+
+
+  constructor() {
+    // Пишемо у localStorage (флеш) не частіше ніж раз на 2 хвилини і лише якщо значення змінилось.
+    // При втраті живлення втрачаємо максимум ~2 хв відліку.
+    const SAVE_EVERY_MS = 120_000;
+    let lastSaveAt = Date.now();
+    const interval = setInterval(() => {
+      const now = Date.now();
+      if (now - lastSaveAt >= SAVE_EVERY_MS) {
+        lastSaveAt = now;
+        const ms = this.plt.getMiliseconds();
+        if (ms !== this.timerRemaining()) this.timerRemaining.set(ms);
+      }
+      try {
+        this.#cdr.markForCheck();
+      } catch (e) { }
+    }, 1000);
+
+    this.#deatroyRef.onDestroy(() => {
+      clearInterval(interval);
+      this.timerRemaining.set(this.plt.getMiliseconds());
+    })
+  }
+
+  onTimerChange(value: number) {
+    this.plt.setValue(value);
+    this.timerRemaining.set(this.plt.getMiliseconds());
+  }
 
   onOffItems = [
-    {name: 'Тен 1',  icon: 'heater', get: ()  =>  this.state.targetH1Enabled(), set: (v: any) => this.state.targetH1Enabled.set(v)},
-    {name: 'Тен 2',  icon: 'heater', get: () => this.state.targetH2Enabled(), set: (v: any) => this.state.targetH2Enabled.set(v)},
-    {name: 'Обдув', icon: 'fan', get: () => this.state.targetFunEnabled(), set: (v: any) => this.state.targetFunEnabled.set(v)},
-    {name: 'Пар', icon: 'fan', get: () => this.state.targetSteamEnabled(), set: (v: any) => this.state.targetSteamEnabled.set(v)},
+    { name: 'Тен 1', icon: 'heater', get: () => this.state.targetH1Enabled(), set: (v: any) => this.state.targetH1Enabled.set(v) },
+    { name: 'Тен 2', icon: 'heater', get: () => this.state.targetH2Enabled(), set: (v: any) => this.state.targetH2Enabled.set(v) },
+    { name: 'Обдув', icon: 'fan', get: () => this.state.targetFunEnabled(), set: (v: any) => this.state.targetFunEnabled.set(v) },
+    { name: 'Пар', icon: 'fan', get: () => this.state.targetSteamEnabled(), set: (v: any) => this.state.targetSteamEnabled.set(v) },
   ]
 }
+
