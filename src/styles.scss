@@ -1,1 +1,56 @@
 /* You can add global styles to this file, and also import other style files */
+
+
+:root {
+  --action: lch(49% 64.85 28.17);
+  --on-action: lch(90% 30 56);
+
+  --action-tint: lch(50.21% 30 29.09);
+
+  --neutral: lch(4.26% 4.47 19.39);
+  --on-neutral: lch(80.27% 21.57 73.49);
+
+  --neutral-tint: lch(21.65% 1.88 19.67);
+  --on-neutral-tint: lch(88.66% 11.32 75.08);
+
+}
+
+* {
+  font-family:'Courier New', Courier, monospace;
+  cursor: none;
+}
+
+body {
+  margin: 0;
+  font-size: 1.125rem;
+  background-color: #000;
+}
+
+
+h1 {
+  font-size: 100px;
+}
+
+.s-neutral {
+  background-color: var(--neutral);
+  color: var(--on-neutral);
+  .svg-fill {
+    fill: var(--on-neutral);
+  }
+}
+
+.s-neutral-tint {
+  background-color: var(--neutral-tint);
+  color: var(--on-neutral-tint);
+  .svg-fill {
+    fill: var(--on-neutral-tint);
+  }
+}
+
+.s-action {
+  background-color: var(--action);
+  color: var(--on-action);
+  .svg-fill {
+    fill: var(--on-action);
+  }
+}
