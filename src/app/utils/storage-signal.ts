@@ -5,7 +5,6 @@ export function storageSignal<T>(name: string, defaultValue: T): WritableSignal<
   try {
     s.set(JSON.parse(localStorage.getItem(name) || 'error'))
   } catch(e) {
-    alert('No value ' + name)
   }
 
   effect(() => {
